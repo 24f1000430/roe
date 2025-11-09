@@ -1,0 +1,56 @@
+name: Multi-Platform Matrix Build (ff1ac6c)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    name: Matrix Build - ff1ac6c
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: [18, 20, 22]
+        # Limit to 3 parallel combinations for clarity
+        include:
+          - os: ubuntu-latest
+            node-version: 18
+          - os: windows-latest
+            node-version: 20
+          - os: macos-latest
+            node-version: 22
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # Step identifier required by challenge
+      - name: matrix-ff1ac6c
+        run: echo "Building on ${{ matrix.os }} with Node.js v${{ matrix.node-version }}"
+
+      - name: Generate build artifact
+        run: |
+          echo "Build output for OS: ${{ matrix.os }}, Node: ${{ matrix.node-version }}" > build-info.txt
+          echo "Generated on $(date)" >> build-info.txt
+          echo "Matrix ID: ff1ac6c" >> build-info.txt
+
+      - name: Verify artifact is not empty
+        run: |
+          if [ ! -s build-info.txt ]; then
+            echo "❌ Build artifact is empty!" && exit 1
+          fi
+          echo "✅ Artifact verified non-empty."
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-ff1ac6c-${{ matrix.os }}-node${{ matrix.node-version }}
+          path: build-info.txt
